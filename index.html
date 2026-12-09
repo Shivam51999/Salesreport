@@ -21,7 +21,7 @@ h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;margin:0;font-weight:700
 <script>
 // ══ SETTINGS ══════════════════════════════════════════════════════════════════════════
 // Paste the SAME /exec link you use in ceo-sales-targets.html (the "CEO DATA RELAY" script).
-var API_URL = 'https://script.google.com/macros/s/AKfycbycmql1DfjWNGrRBawogrBMA1gGpEwJ5GvXxrXVB7DweqOfWIFDBEIAJq5OIc5AsCt40w/exec';
+var API_URL = 'PASTE_YOUR_EXEC_URL_HERE';
 // Link to the Google Sheet (targets are stored in its "🎯 Project Targets" tab).
 var SHEET_URL = 'https://docs.google.com/spreadsheets/d/1CDbbnFDMfJW2Bn3m4qwNtFCfJvlDDx0ztl6kXFvALV4/edit';
 // ═════════════════════════════════════════════════════════════════════════════════════
@@ -121,6 +121,18 @@ table.edit input.an{width:72px;background:#FFFBEF;border-color:var(--gold)}
 table.edit td.anl{font-weight:700;color:var(--maroon)}
 .sp{font:600 11px 'DM Sans',sans-serif;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 7px;cursor:pointer;color:var(--mute)}
 .sp:hover{background:var(--soft)}
+.etools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 12px;padding:12px 14px;background:var(--soft);border-radius:10px}
+.etools .sel select{max-width:260px}
+.note{margin:0 0 12px;padding:10px 14px;border-radius:8px;background:#EAF4EE;color:var(--ok);font-size:13px}
+.note.warnbox{background:#FFF3D6;color:#7A5A12}
+.note .btn{padding:5px 10px;margin-left:6px}
+.addbox{margin:0 0 12px;padding:12px 14px;border:1px dashed var(--gold);border-radius:10px;background:#FFFBEF}
+.addrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-top:8px}
+.addrow label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+.addrow input{font:500 14px 'DM Sans',sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-width:210px}
+.hint2{font-size:12px;color:var(--mute);margin-top:8px}
+.sp.del{color:var(--bad);border-color:#F2B8B3}
+.sp.del:hover{background:#FBE4E2}
 .efoot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
 .efoot .sum{font-size:13px;color:var(--mute)}
 .foot{margin-top:22px;font-size:12px;color:var(--mute)}
@@ -128,7 +140,7 @@ table.edit td.anl{font-weight:700;color:var(--maroon)}
 </style>
 <section class="card" id="editCard" style="display:none">
   <h2>Set targets</h2>
-  <div class="hint">Fill each project's annual target once, then its 12 monthly targets. The months must add up to the annual target. Revenue and recovery are in ₹ Cr. Press Save when you are done; the targets are stored in the VP Master sheet.</div>
+  <div class="hint">Set each site's annual target once. Then press <b>Spread remaining target</b>: the system takes what the VP Master sheet shows as already achieved, subtracts it from the annual target, and spreads the rest over the months that are left. You can also type any month yourself. Use <b>+ Add site</b> and <b>Delete</b> to change the site list. Press Save when you are done. Revenue and recovery are in ₹ Cr.</div>
   <div id="editBody"></div>
   <div class="efoot">
     <button class="btn primary" id="eSave">Save targets</button>
@@ -145,7 +157,7 @@ table.edit td.anl{font-weight:700;color:var(--maroon)}
 
 <section class="card">
   <h2>Annual targets <span class="lock">🔒 locked, set once in the sheet</span></h2>
-  <div class="hint">Full-year target for each project, what has been achieved so far this year, and a check that the 12 monthly targets add up to the annual target.</div>
+  <div class="hint">Full-year target for each site and what has been achieved so far this year. The plan check is ✓ when what is achieved so far plus the targets of the remaining months equals the annual target. If not, open Set targets and press “Spread remaining target”.</div>
   <div class="tw"><table id="annual"></table></div>
 </section>
 
@@ -315,20 +327,20 @@ function render(){
   var Y=achievedFor({s:new Date(FY,3,1),e:new Date(FY+1,2,31)});
   var ah='<thead><tr><th class="grp"></th>';
   KEYS.forEach(function(k){ah+='<th class="grp" colspan="3">'+META[k].name+' <span style="text-transform:none;letter-spacing:0;font-weight:500;opacity:.85">('+META[k].unit+')</span></th>'});
-  ah+='<th class="grp">Monthly split check</th></tr><tr><th>Project</th>';
+  ah+='<th class="grp">Plan check</th></tr><tr><th>Project</th>';
   KEYS.forEach(function(){ah+='<th class="l">Annual 🔒</th><th>Done so far</th><th>%</th>'});
-  ah+='<th class="l">Months add up to annual?</th></tr></thead><tbody>';
+  ah+='<th class="l" title="Achieved so far + targets of the remaining months should equal the annual target">Achieved + remaining targets = annual?</th></tr></thead><tbody>';
   P.forEach(function(p){
     var a=Y.by[p.name]||{apt:0,rev:0,rec:0},chips='';
     ah+='<tr><td class="proj">'+esc(p.name)+'</td>';
     KEYS.forEach(function(k){
       var an=p.annual[k],sm=sum(p.m[k]);
       ah+='<td class="tg l">'+(an>0?fmt(k,an):'<span class="fb">not set</span>')+'</td><td class="ach">'+fmt(k,a[k])+'</td><td>'+pctCell(a[k],an>0?an:0)+'</td>';
-      var lab=k==='apt'?'Booking':META[k].name;
-      if(an<=0&&sm<=0)chips+='<span class="chip na">'+lab+' –</span>';
-      else if(an<=0)chips+='<span class="chip bad">'+lab+': no annual</span>';
-      else if(Math.abs(sm-an)<=Math.max(an*0.005,0.01))chips+='<span class="chip ok">'+lab+' ✓</span>';
-      else chips+='<span class="chip bad">'+lab+': months '+fmt(k,sm)+' ≠ '+fmt(k,an)+'</span>';
+      var lab=k==='apt'?'Booking':META[k].name,an2=an,g=planHave(p,k)-an2;
+      if(an2<=0&&sm<=0)chips+='<span class="chip na">'+lab+' –</span>';
+      else if(an2<=0)chips+='<span class="chip bad">'+lab+': no annual</span>';
+      else if(tolOK(an2,g))chips+='<span class="chip ok">'+lab+' ✓</span>';
+      else chips+='<span class="chip bad">'+lab+': '+(g>0?'+':'−')+fmt(k,Math.abs(g))+'</span>';
     });
     ah+='<td class="l" style="text-align:left;white-space:normal;min-width:260px">'+chips+'</td></tr>';
   });
@@ -343,49 +355,111 @@ function render(){
 }
 
 
+// ---- plan helpers: achieved so far + remaining months' targets = annual ----
+function planStart(){var fm=fyMonthIdx(now);if(fm>=0)return fm;return now<new Date(FY,3,1)?0:12}
+function cutStr(c0){return c0<=0?'0000-00-00':c0>=12?(FY+1)+'-04-01':ymd(monthStart(c0))}
+function achBefore(name,k,c0){
+  var cut=cutStr(c0),ix=k==='apt'?3:k==='rev'?4:5,t=0;
+  D.forEach(function(x){if(!x[2]&&x[1]===name&&x[0]<cut)t+=x[ix]});
+  return t;
+}
+function planHave(p,k){var c0=planStart();return achBefore(p.name,k,c0)+sum(p.m[k].slice(c0))}
+function tolOK(an,g){return Math.abs(g)<=Math.max(an*0.005,0.01)}
+function planChip(k,p){
+  var an=p.annual[k],sm=sum(p.m[k]);
+  if(!(an>0))return sm>0?'<span class="chip bad">annual not set</span>':'<span class="chip na">–</span>';
+  var g=planHave(p,k)-an;if(tolOK(an,g))return '<span class="chip ok">✓</span>';
+  return '<span class="chip bad">'+(g>0?'+':'−')+fmt(k,Math.abs(g))+'</span>';
+}
+
 // ---- set targets (fill in the app) ----
-var editing=false,EM='apt',DRAFT=null,unlocked=false,confirmUnlock=false,saving=false;
+var editing=false,EM='apt',DRAFT=null,unlocked=false,confirmUnlock=false,saving=false,busy=false,spMode='shape',adding=false,pendingDel=null,replanNote='';
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function fmtIn(x){return x?String(Math.round(x*1000)/1000):''}
 function origOf(name){for(var i=0;i<P.length;i++)if(P[i].name===name)return P[i];return null}
-function gapChip(k,an,sm){
-  if(!(an>0))return sm>0?'<span class="chip bad">annual not set</span>':'<span class="chip na">–</span>';
-  var g=sm-an;if(Math.abs(g)<=Math.max(an*0.005,0.01))return '<span class="chip ok">✓</span>';
-  return '<span class="chip bad">'+(g>0?'+':'−')+fmt(k,Math.abs(g))+'</span>';
-}
-function projInvalid(d){return KEYS.some(function(k){var an=d.annual[k],sm=sum(d.m[k]);return an>0&&Math.abs(sm-an)>Math.max(an*0.005,0.01)})}
+function planOff(d){return KEYS.some(function(k){var an=d.annual[k];return an>0&&!tolOK(an,planHave(d,k)-an)})}
 function projChanged(d){var o=origOf(d.name);return !o||JSON.stringify({a:o.annual,m:o.m})!==JSON.stringify({a:d.annual,m:d.m})}
+function unsaved(){return !!DRAFT&&DRAFT.some(projChanged)}
+function note(msg,bad){var el=$('eMsg');el.textContent=msg||'';el.style.color=bad?'var(--bad)':'var(--ok)'}
+function allocate(k,rem,w){
+  var n=w.length,sw=sum(w),i;
+  if(sw<=0){w=w.map(function(){return 1});sw=n}
+  if(k==='apt'){
+    var total=Math.round(rem),ex=w.map(function(x){return total*x/sw}),fl=ex.map(Math.floor),left=total-sum(fl);
+    var ord=ex.map(function(x,j){return [x-Math.floor(x),j]}).sort(function(a,b){return b[0]-a[0]});
+    for(i=0;i<ord.length&&left>0;i++,left--)fl[ord[i][1]]++;
+    return fl;
+  }
+  var out=[],t=0;
+  for(i=0;i<n-1;i++){var v=Math.round(rem*w[i]/sw*100)/100;out.push(v);t+=v}
+  out.push(Math.max(0,Math.round((rem-t)*100)/100));
+  return out;
+}
+function replan(){
+  var c0=planStart();
+  if(c0>=12){replanNote='The financial year is over, so there are no months left to spread.';return}
+  var n=12-c0,done=0,skipped=[];
+  DRAFT.forEach(function(d){
+    if(!KEYS.some(function(k){return d.annual[k]>0})){skipped.push(d.name);return}
+    KEYS.forEach(function(k){
+      var an=d.annual[k];if(!(an>0))return;
+      var rem=Math.max(0,an-achBefore(d.name,k,c0));
+      var w=d.m[k].slice(c0);if(spMode==='equal')w=w.map(function(){return 1});
+      var out=allocate(k,rem,w);
+      for(var i=0;i<n;i++)d.m[k][c0+i]=out[i];
+    });
+    done++;
+  });
+  replanNote='Done for '+done+' site(s). For each one, the annual target minus what was achieved before '+LONG[c0]+' is spread over '+LONG[c0]+' to March ('+n+' month'+(n>1?'s':'')+', '+LONG[c0]+' included)'+(spMode==='equal'?', in equal parts':', keeping the shape of the current plan')+'. Check the numbers, then press Save.'+(skipped.length?' Skipped, annual target not set: '+skipped.join(', ')+'.':'');
+}
 function renderEdit(){
-  var k=EM,h='<div class="eh"><span class="seg" id="emSeg">';
+  var k=EM,c0=planStart(),h='<div class="eh"><span class="seg" id="emSeg">';
   KEYS.forEach(function(x){h+='<button data-m="'+x+'" class="'+(x===k?'on':'')+'">'+META[x].name+' ('+META[x].unit+')</button>'});
   h+='</span><div class="lockbar">';
   if(confirmUnlock)h+='<b>Unlock annual targets?</b> Changing them changes every week, month and quarter view. <button class="btn" data-a="yes">Yes, unlock</button><button class="btn" data-a="no">Cancel</button>';
   else if(unlocked)h+='🔓 Annual targets are unlocked. <button class="btn" data-a="relock">Lock again</button>';
   else h+='🔒 Annual targets that are already set are locked. <button class="btn" data-a="ask">Unlock annual targets</button>';
-  h+='</div></div><div class="tw"><table class="edit"><thead><tr><th>Project</th><th>Annual</th>';
+  h+='</div></div>';
+  h+='<div class="etools"><span class="sel"><select id="spMode" aria-label="How to spread the remaining target">'
+    +'<option value="shape"'+(spMode==='shape'?' selected':'')+'>Keep the shape of my current plan</option>'
+    +'<option value="equal"'+(spMode==='equal'?' selected':'')+'>Equal months</option></select>'
+    +'<button class="btn primary" data-a="replan">'+(c0<12?'Spread remaining target over '+LONG[c0]+' to March':'Spread remaining target')+'</button></span>'
+    +'<button class="btn" data-a="addopen">+ Add site</button></div>';
+  if(replanNote)h+='<div class="note">'+esc(replanNote)+'</div>';
+  if(adding){
+    var oth={};D.forEach(function(x){if(x[2])oth[x[1]]=1});var on=Object.keys(oth);
+    h+='<div class="addbox"><b>Add a site</b><div class="addrow"><label>Site name<input id="nName" list="nList" maxlength="40" placeholder="e.g. Lifepark" autocomplete="off"></label>'
+      +'<label>Other names used in the logs <span>(optional, comma separated)</span><input id="nAl" placeholder="e.g. life park"></label>'
+      +'<button class="btn primary" data-a="addgo">Add site</button><button class="btn" data-a="addcancel">Cancel</button></div>'
+      +'<datalist id="nList">'+on.map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist>'
+      +'<div class="hint2">'+(on.length?'Names in the VP Master logs that are not on your list yet: '+esc(on.join(', '))+'. Pick one so its numbers are counted.':'Use the name exactly as it appears in the VP Master logs so its numbers are counted.')+'</div></div>';
+  }
+  if(pendingDel)h+='<div class="note warnbox"><b>Delete '+esc(pendingDel)+'?</b> Its targets are removed from the list. Past bookings and recovery stay in the logs and will show under “Other projects”.<button class="btn" data-a="delyes">Yes, delete</button><button class="btn" data-a="delno">Cancel</button></div>';
+  h+='<div class="tw"><table class="edit"><thead><tr><th>Project</th><th>Annual</th>';
   MN.forEach(function(m){h+='<th>'+m+'</th>'});
-  h+='<th>Months total</th><th>Check</th><th></th></tr></thead><tbody>';
+  h+='<th>Months total</th><th title="Achieved so far + remaining months’ targets vs the annual target">Plan check</th><th></th></tr></thead><tbody>';
   DRAFT.forEach(function(d,i){
     var an=d.annual[k],sm=sum(d.m[k]),o=origOf(d.name),lockedCell=o&&o.annual[k]>0&&!unlocked;
     h+='<tr data-i="'+i+'"><td class="proj">'+esc(d.name)+'</td><td class="anl">';
     h+=lockedCell?('🔒 '+fmt(k,an)):'<input class="an" data-c="0" type="number" min="0" step="any" inputmode="decimal" value="'+fmtIn(an)+'" aria-label="'+esc(d.name)+' annual">';
     h+='</td>';
     for(var c=0;c<12;c++)h+='<td><input data-c="'+(c+1)+'" type="number" min="0" step="any" inputmode="decimal" value="'+fmtIn(d.m[k][c])+'" aria-label="'+esc(d.name)+' '+MN[c]+'"></td>';
-    h+='<td class="tot-c" style="font-weight:700">'+fmt(k,sm)+'</td><td class="gap-c">'+gapChip(k,an,sm)+'</td><td><button class="sp" data-sp="'+i+'" title="Fill the 12 months equally from the annual target">Spread evenly</button></td></tr>';
+    h+='<td class="tot-c" style="font-weight:700">'+fmt(k,sm)+'</td><td class="gap-c">'+planChip(k,d)+'</td><td style="white-space:nowrap"><button class="sp" data-sp="'+i+'" title="Fill the 12 months equally from the annual target">Spread evenly</button> <button class="sp del" data-del="'+i+'">Delete</button></td></tr>';
   });
+  if(!DRAFT.length)h+='<tr><td colspan="17" class="empty">No sites yet. Press “+ Add site”.</td></tr>';
   h+='</tbody></table></div>';
   $('editBody').innerHTML=h;updateEditSummary();
 }
 function updateEditSummary(){
-  var ch=DRAFT.filter(projChanged),bad=DRAFT.filter(projInvalid).map(function(d){return d.name});
-  var t=ch.length?ch.length+' project(s) changed.':'No changes yet.';
-  if(bad.length)t+=' Months do not add up to the annual target for: '+bad.join(', ')+' (check each tab).';
+  var ch=DRAFT.filter(projChanged),off=DRAFT.filter(planOff).map(function(d){return d.name});
+  var t=ch.length?ch.length+' site(s) changed.':'No changes yet.';
+  if(off.length)t+=' Plan check is off for: '+off.join(', ')+' (press “Spread remaining target” or adjust the months).';
   $('eSum').textContent=t;
-  $('eSave').disabled=saving||!ch.length||bad.length>0;
+  $('eSave').disabled=saving||busy||!ch.length;
 }
 function startEdit(){
   if(!CONFIGURED||!loaded){banner('warn','The live link is not ready, so targets cannot be set yet.');return}
-  editing=true;unlocked=false;confirmUnlock=false;DRAFT=clone(P);$('eMsg').textContent='';
+  editing=true;unlocked=false;confirmUnlock=false;adding=false;pendingDel=null;replanNote='';DRAFT=clone(P);note('');
   $('editCard').style.display='';renderEdit();
   try{$('editCard').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
 }
@@ -395,21 +469,46 @@ $('bSet').onclick=startEdit;
 $('eCancel').onclick=endEdit;
 $('editBody').addEventListener('input',function(e){
   var el=e.target;if(el.tagName!=='INPUT')return;
-  var tr=el.closest('tr'),i=+tr.dataset.i,c=+el.dataset.c,v=parseFloat(el.value);if(isNaN(v)||v<0)v=0;
+  var tr=el.closest('tr');if(!tr)return;
+  var i=+tr.dataset.i,c=+el.dataset.c,v=parseFloat(el.value);if(isNaN(v)||v<0)v=0;
   var d=DRAFT[i];if(c===0)d.annual[EM]=v;else d.m[EM][c-1]=v;
   tr.querySelector('.tot-c').textContent=fmt(EM,sum(d.m[EM]));
-  tr.querySelector('.gap-c').innerHTML=gapChip(EM,d.annual[EM],sum(d.m[EM]));
+  tr.querySelector('.gap-c').innerHTML=planChip(EM,d);
   updateEditSummary();
 });
+$('editBody').addEventListener('change',function(e){if(e.target.id==='spMode')spMode=e.target.value});
+function sheetAction(q,okMsg){
+  busy=true;note('Working…');updateEditSummary();
+  jsonp(q).then(function(res){if(!res.success)throw new Error(res.error||'That did not work.');return load()})
+  .then(function(){busy=false;adding=false;pendingDel=null;DRAFT=clone(P);renderEdit();note(okMsg)})
+  .catch(function(e){busy=false;updateEditSummary();note(e.message,true)});
+}
 $('editBody').addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b)return;
+  var b=e.target.closest('button');if(!b||busy)return;
   if(b.dataset.m){EM=b.dataset.m;renderEdit();return}
   if(b.dataset.sp!==undefined){spread(+b.dataset.sp);return}
+  if(b.dataset.del!==undefined){
+    if(unsaved()){note('Save or cancel your changes first, then delete a site.',true);return}
+    pendingDel=DRAFT[+b.dataset.del].name;adding=false;note('');renderEdit();return;
+  }
   var a=b.dataset.a;if(!a)return;
   if(a==='ask')confirmUnlock=true;
   else if(a==='yes'){unlocked=true;confirmUnlock=false}
   else if(a==='no')confirmUnlock=false;
   else if(a==='relock'){unlocked=false;DRAFT.forEach(function(d){var o=origOf(d.name);if(o)KEYS.forEach(function(k){if(o.annual[k]>0)d.annual[k]=o.annual[k]})})}
+  else if(a==='replan'){replan();note('')}
+  else if(a==='addopen'){
+    if(unsaved()){note('Save or cancel your changes first, then add a site.',true);return}
+    adding=true;pendingDel=null;note('');renderEdit();var nn=$('nName');if(nn)nn.focus();return;
+  }
+  else if(a==='addcancel'){adding=false}
+  else if(a==='addgo'){
+    var nm=($('nName').value||'').trim();
+    if(!nm){note('Please enter the site name.',true);return}
+    sheetAction('action=addProject&name='+encodeURIComponent(nm)+'&aliases='+encodeURIComponent($('nAl').value||''),nm+' added. Now set its annual target.');return;
+  }
+  else if(a==='delno'){pendingDel=null}
+  else if(a==='delyes'){var nm2=pendingDel;sheetAction('action=deleteProject&name='+encodeURIComponent(nm2),nm2+' deleted.');return}
   renderEdit();
 });
 function spread(i){
@@ -423,7 +522,7 @@ function rowCsv(d,k){return [d.annual[k]].concat(d.m[k]).join(',')}
 $('eSave').onclick=function(){
   var todo=DRAFT.filter(projChanged),n=todo.length,idx=0;
   if(!n)return;
-  saving=true;$('eMsg').textContent='';$('eSave').disabled=true;
+  saving=true;note('');$('eSave').disabled=true;
   (function next(){
     if(idx>=n){
       saving=false;$('eSave').textContent='Save targets';endEdit();flash='Targets saved to the sheet.';
@@ -436,7 +535,7 @@ $('eSave').onclick=function(){
       if(!res.success)throw new Error(res.error||'Save failed.');
       idx++;next();
     }).catch(function(e){
-      saving=false;$('eSave').textContent='Save targets';$('eMsg').textContent='Not saved for '+d.name+': '+e.message+(idx>0?' ('+idx+' project(s) before it were saved.)':'');updateEditSummary();
+      saving=false;$('eSave').textContent='Save targets';note('Not saved for '+d.name+': '+e.message+(idx>0?' ('+idx+' site(s) before it were saved.)':''),true);updateEditSummary();
     });
   })();
 };
