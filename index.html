@@ -22,7 +22,7 @@ h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;margin:0;font-weight:700
 // ══ SETTINGS ══════════════════════════════════════════════════════════════════════════
 // Paste the SAME /exec link you use in ceo-sales-targets.html (the "CEO DATA RELAY" script).
 var API_URL = 'https://script.google.com/macros/s/AKfycbycmql1DfjWNGrRBawogrBMA1gGpEwJ5GvXxrXVB7DweqOfWIFDBEIAJq5OIc5AsCt40w/exec';
-// Link to the Google Sheet, so targets can be filled in the "🎯 Project Targets" tab.
+// Link to the Google Sheet (targets are stored in its "🎯 Project Targets" tab).
 var SHEET_URL = 'https://docs.google.com/spreadsheets/d/1CDbbnFDMfJW2Bn3m4qwNtFCfJvlDDx0ztl6kXFvALV4/edit';
 // ═════════════════════════════════════════════════════════════════════════════════════
 </script>
@@ -36,6 +36,8 @@ var SHEET_URL = 'https://docs.google.com/spreadsheets/d/1CDbbnFDMfJW2Bn3m4qwNtFC
 .btn{font:600 13px 'DM Sans',sans-serif;padding:9px 14px;border-radius:8px;border:1px solid var(--maroon);background:#fff;color:var(--maroon);cursor:pointer;text-decoration:none;display:inline-block}
 .btn:hover{background:var(--soft)}
 .btn[disabled]{opacity:.5;cursor:default}
+.btn.primary{background:var(--maroon);color:#fff}.btn.primary:hover{background:var(--maroon2)}
+.banner.ok{display:block;background:#E3F1EA;color:var(--ok);border:1px solid #BFE0CF}
 .status{font-size:12px;color:var(--mute);text-align:right;width:100%}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--mute)}
 .dot.live{background:var(--ok)}.dot.err{background:var(--bad)}
@@ -51,7 +53,7 @@ var SHEET_URL = 'https://docs.google.com/spreadsheets/d/1CDbbnFDMfJW2Bn3m4qwNtFC
   </div>
   <div class="actions">
     <button class="btn" id="bRefresh">Refresh numbers</button>
-    <a class="btn" id="bSheet" href="#" target="_blank" rel="noopener">Fill targets in the sheet</a>
+    <button class="btn primary" id="bSet">Set targets</button>
     <div class="status" id="status"></div>
   </div>
 </header>
@@ -106,9 +108,35 @@ tr.tot:hover td{background:var(--soft)}
 .chip.bad{background:#FBE4E2;color:var(--bad)}
 .chip.na{background:var(--soft);color:var(--mute)}
 .lock{font-size:12px;color:var(--mute);text-transform:none;letter-spacing:0;font-weight:500}
+#editCard{border-top:4px solid var(--gold)}
+.eh{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:12px}
+.lockbar{font-size:13px;color:var(--mute)}
+.lockbar b{color:var(--ink)}
+.lockbar .btn{padding:5px 10px;margin-left:4px}
+table.edit{min-width:1080px}
+table.edit th,table.edit td{padding:6px 3px}
+table.edit input{width:54px;font:600 13px 'DM Sans',sans-serif;text-align:right;border:1px solid var(--line);border-radius:6px;padding:4px 5px;background:#fff}
+table.edit input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+table.edit input.an{width:72px;background:#FFFBEF;border-color:var(--gold)}
+table.edit td.anl{font-weight:700;color:var(--maroon)}
+.sp{font:600 11px 'DM Sans',sans-serif;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 7px;cursor:pointer;color:var(--mute)}
+.sp:hover{background:var(--soft)}
+.efoot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.efoot .sum{font-size:13px;color:var(--mute)}
 .foot{margin-top:22px;font-size:12px;color:var(--mute)}
 .foot b{color:var(--ink)}
 </style>
+<section class="card" id="editCard" style="display:none">
+  <h2>Set targets</h2>
+  <div class="hint">Fill each project's annual target once, then its 12 monthly targets. The months must add up to the annual target. Revenue and recovery are in ₹ Cr. Press Save when you are done; the targets are stored in the VP Master sheet.</div>
+  <div id="editBody"></div>
+  <div class="efoot">
+    <button class="btn primary" id="eSave">Save targets</button>
+    <button class="btn" id="eCancel">Cancel</button>
+    <span class="sum" id="eSum"></span><span class="sum" id="eMsg" style="color:var(--bad)"></span>
+  </div>
+</section>
+
 <section class="card">
   <h2>Project-wise table</h2>
   <div class="hint">Green = 100% or more, amber = 80% to 99%, red = below 80%. Targets are filled once in the sheet; achieved numbers come from the VP Master sheet logs.</div>
@@ -140,9 +168,8 @@ function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate
 function cls(p){return p>=100?'ok':p>=80?'mid':'bad'}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-var FY=2026,P=[],D=[],HEALTH=null,ASOF=null,connected=false,loadErr=null,loaded=false;
+var FY=2026,P=[],D=[],HEALTH=null,ASOF=null,connected=false,loadErr=null,loaded=false,flash='';
 var CONFIGURED=API_URL&&API_URL.indexOf('PASTE_')!==0;
-$('bSheet').href=SHEET_URL;
 var now=new Date();
 
 function fyMonthIdx(d){var m=d.getMonth(),y=d.getFullYear(),fy=m>=3?y:y-1;return fy===FY?(m+9)%12:-1}
@@ -249,6 +276,7 @@ function render(){
   var b=$('banner');
   if(!CONFIGURED){b.className='banner warn';b.textContent='The page is not linked to the sheet yet. Paste the Apps Script link into API_URL at the top of this file.'}
   else if(loadErr){b.className='banner err';b.textContent=loadErr}
+  else if(flash){b.className='banner ok';b.textContent=flash}
   else b.className='banner';
 
   var tbl=$('tbl');
@@ -308,14 +336,113 @@ function render(){
   $('annual').innerHTML=ah;
 
   var f='Booking counts entries marked <b>Booked</b> in Combined_Sales_Log (Lost and Cancelled are left out). Revenue is the booking value in ₹ Cr. Recovery is the payments received in Combined_Recovery_Log, in ₹ Cr. Each is counted on its own date.';
-  f+=' <b>Weekly targets</b> spread each month’s target evenly over its days.';
+  f+=' <b>Weekly targets</b> spread each month’s target evenly over its days. Targets are stored in the “🎯 Project Targets” tab of the <a href="'+SHEET_URL+'" target="_blank" rel="noopener">VP Master sheet</a>.';
   if(fbProjects.length)f+=' <span class="fb">*</span> The yearly target for '+esc(fbProjects.join(', '))+' is not filled yet, so the total of the monthly targets is shown.';
   if(HEALTH){var sk=(HEALTH.salesSkippedDate||0)+(HEALTH.recoverySkippedDate||0);if(sk>0)f+=' <b>'+sk+' row(s) were ignored because their date could not be read.</b>'}
   $('foot').innerHTML=f;
 }
 
+
+// ---- set targets (fill in the app) ----
+var editing=false,EM='apt',DRAFT=null,unlocked=false,confirmUnlock=false,saving=false;
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function fmtIn(x){return x?String(Math.round(x*1000)/1000):''}
+function origOf(name){for(var i=0;i<P.length;i++)if(P[i].name===name)return P[i];return null}
+function gapChip(k,an,sm){
+  if(!(an>0))return sm>0?'<span class="chip bad">annual not set</span>':'<span class="chip na">–</span>';
+  var g=sm-an;if(Math.abs(g)<=Math.max(an*0.005,0.01))return '<span class="chip ok">✓</span>';
+  return '<span class="chip bad">'+(g>0?'+':'−')+fmt(k,Math.abs(g))+'</span>';
+}
+function projInvalid(d){return KEYS.some(function(k){var an=d.annual[k],sm=sum(d.m[k]);return an>0&&Math.abs(sm-an)>Math.max(an*0.005,0.01)})}
+function projChanged(d){var o=origOf(d.name);return !o||JSON.stringify({a:o.annual,m:o.m})!==JSON.stringify({a:d.annual,m:d.m})}
+function renderEdit(){
+  var k=EM,h='<div class="eh"><span class="seg" id="emSeg">';
+  KEYS.forEach(function(x){h+='<button data-m="'+x+'" class="'+(x===k?'on':'')+'">'+META[x].name+' ('+META[x].unit+')</button>'});
+  h+='</span><div class="lockbar">';
+  if(confirmUnlock)h+='<b>Unlock annual targets?</b> Changing them changes every week, month and quarter view. <button class="btn" data-a="yes">Yes, unlock</button><button class="btn" data-a="no">Cancel</button>';
+  else if(unlocked)h+='🔓 Annual targets are unlocked. <button class="btn" data-a="relock">Lock again</button>';
+  else h+='🔒 Annual targets that are already set are locked. <button class="btn" data-a="ask">Unlock annual targets</button>';
+  h+='</div></div><div class="tw"><table class="edit"><thead><tr><th>Project</th><th>Annual</th>';
+  MN.forEach(function(m){h+='<th>'+m+'</th>'});
+  h+='<th>Months total</th><th>Check</th><th></th></tr></thead><tbody>';
+  DRAFT.forEach(function(d,i){
+    var an=d.annual[k],sm=sum(d.m[k]),o=origOf(d.name),lockedCell=o&&o.annual[k]>0&&!unlocked;
+    h+='<tr data-i="'+i+'"><td class="proj">'+esc(d.name)+'</td><td class="anl">';
+    h+=lockedCell?('🔒 '+fmt(k,an)):'<input class="an" data-c="0" type="number" min="0" step="any" inputmode="decimal" value="'+fmtIn(an)+'" aria-label="'+esc(d.name)+' annual">';
+    h+='</td>';
+    for(var c=0;c<12;c++)h+='<td><input data-c="'+(c+1)+'" type="number" min="0" step="any" inputmode="decimal" value="'+fmtIn(d.m[k][c])+'" aria-label="'+esc(d.name)+' '+MN[c]+'"></td>';
+    h+='<td class="tot-c" style="font-weight:700">'+fmt(k,sm)+'</td><td class="gap-c">'+gapChip(k,an,sm)+'</td><td><button class="sp" data-sp="'+i+'" title="Fill the 12 months equally from the annual target">Spread evenly</button></td></tr>';
+  });
+  h+='</tbody></table></div>';
+  $('editBody').innerHTML=h;updateEditSummary();
+}
+function updateEditSummary(){
+  var ch=DRAFT.filter(projChanged),bad=DRAFT.filter(projInvalid).map(function(d){return d.name});
+  var t=ch.length?ch.length+' project(s) changed.':'No changes yet.';
+  if(bad.length)t+=' Months do not add up to the annual target for: '+bad.join(', ')+' (check each tab).';
+  $('eSum').textContent=t;
+  $('eSave').disabled=saving||!ch.length||bad.length>0;
+}
+function startEdit(){
+  if(!CONFIGURED||!loaded){banner('warn','The live link is not ready, so targets cannot be set yet.');return}
+  editing=true;unlocked=false;confirmUnlock=false;DRAFT=clone(P);$('eMsg').textContent='';
+  $('editCard').style.display='';renderEdit();
+  try{$('editCard').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+}
+function endEdit(){editing=false;DRAFT=null;$('editCard').style.display='none'}
+function banner(kind,msg){var b=$('banner');b.className='banner '+kind;b.textContent=msg}
+$('bSet').onclick=startEdit;
+$('eCancel').onclick=endEdit;
+$('editBody').addEventListener('input',function(e){
+  var el=e.target;if(el.tagName!=='INPUT')return;
+  var tr=el.closest('tr'),i=+tr.dataset.i,c=+el.dataset.c,v=parseFloat(el.value);if(isNaN(v)||v<0)v=0;
+  var d=DRAFT[i];if(c===0)d.annual[EM]=v;else d.m[EM][c-1]=v;
+  tr.querySelector('.tot-c').textContent=fmt(EM,sum(d.m[EM]));
+  tr.querySelector('.gap-c').innerHTML=gapChip(EM,d.annual[EM],sum(d.m[EM]));
+  updateEditSummary();
+});
+$('editBody').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m){EM=b.dataset.m;renderEdit();return}
+  if(b.dataset.sp!==undefined){spread(+b.dataset.sp);return}
+  var a=b.dataset.a;if(!a)return;
+  if(a==='ask')confirmUnlock=true;
+  else if(a==='yes'){unlocked=true;confirmUnlock=false}
+  else if(a==='no')confirmUnlock=false;
+  else if(a==='relock'){unlocked=false;DRAFT.forEach(function(d){var o=origOf(d.name);if(o)KEYS.forEach(function(k){if(o.annual[k]>0)d.annual[k]=o.annual[k]})})}
+  renderEdit();
+});
+function spread(i){
+  var d=DRAFT[i],k=EM,an=d.annual[k];if(!(an>0))return;
+  var arr=[],t=0,c;
+  if(k==='apt'){var base=Math.floor(an/12),rem=Math.round(an)-base*12;for(c=0;c<12;c++)arr.push(base+(c<rem?1:0))}
+  else{var each=Math.round(an/12*100)/100;for(c=0;c<11;c++){arr.push(each);t+=each}arr.push(Math.round((an-t)*100)/100)}
+  d.m[k]=arr;renderEdit();
+}
+function rowCsv(d,k){return [d.annual[k]].concat(d.m[k]).join(',')}
+$('eSave').onclick=function(){
+  var todo=DRAFT.filter(projChanged),n=todo.length,idx=0;
+  if(!n)return;
+  saving=true;$('eMsg').textContent='';$('eSave').disabled=true;
+  (function next(){
+    if(idx>=n){
+      saving=false;$('eSave').textContent='Save targets';endEdit();flash='Targets saved to the sheet.';
+      setTimeout(function(){flash='';render()},6000);load();return;
+    }
+    $('eSave').textContent='Saving '+(idx+1)+' of '+n+'…';
+    var d=todo[idx];
+    var q='action=saveProjectTargets&name='+encodeURIComponent(d.name)+'&apt='+rowCsv(d,'apt')+'&rev='+rowCsv(d,'rev')+'&rec='+rowCsv(d,'rec')+(unlocked?'&unlock=1':'');
+    jsonp(q).then(function(res){
+      if(!res.success)throw new Error(res.error||'Save failed.');
+      idx++;next();
+    }).catch(function(e){
+      saving=false;$('eSave').textContent='Save targets';$('eMsg').textContent='Not saved for '+d.name+': '+e.message+(idx>0?' ('+idx+' project(s) before it were saved.)':'');updateEditSummary();
+    });
+  })();
+};
+
 render();
-if(CONFIGURED){load();setInterval(load,5*60*1000)}
+if(CONFIGURED){load();setInterval(function(){if(!editing)load()},5*60*1000)}
 })();
 </script>
 </body>
