@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CEO Sales Targets FY 2026-27 | Mangalam Realtech</title>
+<title>Project Targets vs Achievement FY 2026-27 | Mangalam Realtech</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'DM Sans',system-ui,sans-serif}
 h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;margin:0;font-weight:700}
-.wrap{max-width:1200px;margin:0 auto;padding:28px 20px 60px}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -19,21 +19,22 @@ h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;margin:0;font-weight:700
 <div class="wrap">
 
 <script>
-// ══ SETTING: paste the /exec link of the "CEO Sales Targets Relay" Apps Script here ══
+// ══ SETTINGS ══════════════════════════════════════════════════════════════════════════
+// Paste the SAME /exec link you use in ceo-sales-targets.html (the "CEO DATA RELAY" script).
 var API_URL = 'https://script.google.com/macros/s/AKfycbycmql1DfjWNGrRBawogrBMA1gGpEwJ5GvXxrXVB7DweqOfWIFDBEIAJq5OIc5AsCt40w/exec';
-// ══════════════════════════════════════════════════════════════════════════════════
+// Link to the Google Sheet, so targets can be filled in the "🎯 Project Targets" tab.
+var SHEET_URL = 'https://docs.google.com/spreadsheets/d/1CDbbnFDMfJW2Bn3m4qwNtFCfJvlDDx0ztl6kXFvALV4/edit';
+// ═════════════════════════════════════════════════════════════════════════════════════
 </script>
 
 <style>
 .top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;border-bottom:2px solid var(--gold);padding-bottom:16px}
 .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
-.top h1{font-size:40px;color:var(--maroon);line-height:1.1;margin-top:4px}
+.top h1{font-size:38px;color:var(--maroon);line-height:1.1;margin-top:4px}
 .top p{margin:6px 0 0;color:var(--mute)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
-.btn{font:600 13px 'DM Sans',sans-serif;padding:9px 14px;border-radius:8px;border:1px solid var(--maroon);background:#fff;color:var(--maroon);cursor:pointer}
+.btn{font:600 13px 'DM Sans',sans-serif;padding:9px 14px;border-radius:8px;border:1px solid var(--maroon);background:#fff;color:var(--maroon);cursor:pointer;text-decoration:none;display:inline-block}
 .btn:hover{background:var(--soft)}
-.btn.primary{background:var(--maroon);color:#fff}
-.btn.primary:hover{background:var(--maroon2)}
 .btn[disabled]{opacity:.5;cursor:default}
 .status{font-size:12px;color:var(--mute);text-align:right;width:100%}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--mute)}
@@ -41,177 +42,178 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbycmql1DfjWNGrRBawogrBMA1
 .banner{margin-top:14px;padding:10px 14px;border-radius:8px;font-size:14px;display:none}
 .banner.warn{display:block;background:#FFF3D6;color:#7A5A12;border:1px solid #F0D58F}
 .banner.err{display:block;background:#FBE4E2;color:var(--bad);border:1px solid #F2B8B3}
-.banner.ok{display:block;background:#E3F1EA;color:var(--ok);border:1px solid #BFE0CF}
 </style>
 <header class="top">
   <div>
     <div class="eyebrow">Mangalam Realtech · Sales, Marketing &amp; Collections</div>
-    <h1>Annual Sales Targets · FY 2026-27</h1>
-    <p>1 April 2026 to 31 March 2027. Target against actual for apartments booked, revenue and recovery.</p>
+    <h1>Project Targets vs Achievement</h1>
+    <p>FY 2026-27 · booking, revenue and recovery for every project, for any week, month, quarter or the full year.</p>
   </div>
   <div class="actions">
     <button class="btn" id="bRefresh">Refresh numbers</button>
-    <button class="btn" id="bEdit">Edit targets</button>
-    <button class="btn primary" id="bSave" style="display:none">Save targets</button>
-    <button class="btn" id="bCancel" style="display:none">Cancel</button>
+    <a class="btn" id="bSheet" href="#" target="_blank" rel="noopener">Fill targets in the sheet</a>
     <div class="status" id="status"></div>
   </div>
 </header>
 <div class="banner" id="banner"></div>
 
 <style>
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
-.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--maroon);border-radius:12px;padding:18px 20px}
-.kpi .lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}
-.kpi .big{display:flex;align-items:baseline;gap:8px;margin-top:4px;flex-wrap:wrap}
-.kpi .big b{font:700 40px 'Cormorant Garamond',serif;color:var(--maroon);line-height:1.1}
-.kpi .big span{color:var(--mute);font-weight:600;font-size:14px}
-.bar{position:relative;height:12px;background:var(--soft);border-radius:99px;margin:12px 0 6px;overflow:visible}
-.bar i{display:block;height:100%;border-radius:99px;background:var(--maroon)}
-.bar u{position:absolute;top:-4px;width:2px;height:20px;background:var(--gold);text-decoration:none}
-.kpi .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:8px}
-.kpi .row b{color:var(--ink)}
-.pace{margin-top:8px;font-size:13px;font-weight:700}
-.pace.ok{color:var(--ok)}.pace.bad{color:var(--bad)}.pace.mid{color:var(--warn)}.pace.na{color:var(--mute);font-weight:500}
-.kpi .annual{display:flex;align-items:baseline;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--mute)}
-.kpi .annual input{font:700 20px 'Cormorant Garamond',serif;color:var(--maroon);width:110px;border:0;border-bottom:2px dashed var(--line);background:transparent;padding:0 2px}
-.kpi .annual input[readonly]{border-bottom-color:transparent}
-.kpi .annual input:not([readonly]){border-bottom-color:var(--gold);background:#FFFBEF}
-@media(max-width:860px){.kpis{grid-template-columns:1fr}}
-</style>
-<section class="kpis" id="kpis"></section>
-
-<style>
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:22px}
-.card h2{font-size:26px;color:var(--maroon)}
-.card .hint{color:var(--mute);font-size:13px;margin:2px 0 14px}
-.seg{display:inline-flex;border:1px solid var(--maroon);border-radius:8px;overflow:hidden;margin:6px 0 10px}
+.ctl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:20px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+.ctl .lab{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700;margin-right:8px}
+.seg{display:inline-flex;border:1px solid var(--maroon);border-radius:8px;overflow:hidden}
 .seg button{font:600 13px 'DM Sans',sans-serif;border:0;background:#fff;color:var(--maroon);padding:8px 16px;cursor:pointer}
 .seg button.on{background:var(--maroon);color:#fff}
-#readout{min-height:22px;font-size:14px;margin-bottom:4px}
-#readout b{color:var(--maroon)}
-.legend{display:flex;gap:18px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-svg text{font-family:'DM Sans',sans-serif}
+.sel{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sel select{font:600 14px 'DM Sans',sans-serif;padding:8px 10px;border:1px solid var(--maroon);border-radius:8px;background:#fff;color:var(--maroon)}
+.sel .nav{font:700 15px 'DM Sans',sans-serif;border:1px solid var(--maroon);background:#fff;color:var(--maroon);border-radius:8px;width:36px;height:36px;cursor:pointer}
+.sel .nav:hover{background:var(--soft)}
+.sel .wk{font-weight:600;min-width:210px;text-align:center}
+.period{margin-left:auto;font:700 22px 'Cormorant Garamond',serif;color:var(--maroon)}
+.period small{display:block;font:500 12px 'DM Sans',sans-serif;color:var(--mute);text-align:right}
 </style>
-<section class="card">
-  <h2>Month by month</h2>
-  <div class="hint">Light bar = target, dark bar = achieved. The gold line is the share of the full-year target achieved so far; the dashed line is the share that was due. Tap a month to read it.</div>
-  <div class="seg" id="seg"></div>
-  <div id="readout">&nbsp;</div>
-  <svg id="chart" viewBox="0 0 1100 340" width="100%" role="img" aria-label="Monthly target and achieved chart"></svg>
-  <div class="legend"><span><i style="background:#E3CFA8"></i>Target</span><span><i style="background:var(--maroon)"></i>Achieved</span><span><i style="background:var(--gold);height:3px;vertical-align:3px"></i>Cumulative achieved</span><span><i style="background:#9A8F8B;height:3px;vertical-align:3px"></i>Cumulative target</span></div>
+<section class="ctl">
+  <div><span class="lab">View</span><span class="seg" id="typeSeg"></span></div>
+  <div class="sel" id="sel"></div>
+  <div class="period" id="period"></div>
 </section>
 
 <style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:20px}
+.card h2{font-size:26px;color:var(--maroon)}
+.card .hint{color:var(--mute);font-size:13px;margin:2px 0 14px}
 .tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
-th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 thead th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700;border-bottom:2px solid var(--line)}
-thead .grp{color:var(--maroon);text-align:center;font-size:13px;border-bottom:1px solid var(--line)}
-tbody tr.cur{background:#FFF6E0}
-tbody tr.cur td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
-tbody tr.fut td.ach{color:#B7ADA9}
+thead .grp{color:#fff;background:var(--maroon);text-align:center;font-size:13px;letter-spacing:.08em;border-bottom:0;border-left:3px solid #fff}
+thead .grp:first-child{background:transparent;border:0}
+td.proj{font-weight:600}
 td.tg{color:var(--mute)}
-td.ach{font-weight:700;color:var(--ink)}
-td .pct{display:block;font-size:12px;font-weight:700;margin-top:1px}
+td.ach{font-weight:700}
+td.l{border-left:2px solid var(--line)}
+.pct{font-weight:700}
 .pct.ok{color:var(--ok)}.pct.mid{color:var(--warn)}.pct.bad{color:var(--bad)}.pct.na{color:#B7ADA9;font-weight:500}
-td .pc{display:none;width:60px;font:600 13px 'DM Sans',sans-serif;text-align:right;border:1px solid var(--gold);border-radius:6px;padding:3px 5px;background:#FFFBEF;margin-bottom:3px}
-body.editing td .pc{display:inline-block}
 tr.tot td{font-weight:700;border-top:2px solid var(--maroon);border-bottom:0;background:var(--soft)}
-.chk{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700}
-.chk.ok{background:#E3F1EA;color:var(--ok)}
-.chk.bad{background:#FBE4E2;color:var(--bad)}
-.fix{margin-left:6px;font:600 12px 'DM Sans',sans-serif;border:1px solid var(--bad);color:var(--bad);background:#fff;border-radius:6px;padding:2px 8px;cursor:pointer}
+tr.oth td{font-style:italic;color:var(--mute)}
+tr.oth td.ach{color:var(--ink)}
+tbody tr:hover td{background:#FFFBEF}
+tr.tot:hover td{background:var(--soft)}
+.fb{color:var(--gold);font-weight:700}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;margin-right:4px}
+.chip.ok{background:#E3F1EA;color:var(--ok)}
+.chip.bad{background:#FBE4E2;color:var(--bad)}
+.chip.na{background:var(--soft);color:var(--mute)}
+.lock{font-size:12px;color:var(--mute);text-transform:none;letter-spacing:0;font-weight:500}
+.foot{margin-top:22px;font-size:12px;color:var(--mute)}
+.foot b{color:var(--ink)}
 </style>
 <section class="card">
-  <h2>Target against actual, by month</h2>
-  <div class="hint">Green = 100% or more of that month's target, amber = 80% to 99%, red = below 80%. The current month is highlighted and still running. Press “Edit targets” to change the % split.</div>
+  <h2>Project-wise table</h2>
+  <div class="hint">Green = 100% or more, amber = 80% to 99%, red = below 80%. Targets are filled once in the sheet; achieved numbers come from the VP Master sheet logs.</div>
   <div class="tw"><table id="tbl"></table></div>
 </section>
 
-<style>
-.qs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
-.q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
-.q h3{font-size:22px;color:var(--maroon)}
-.q .mo{font-size:12px;color:var(--mute);margin-bottom:8px}
-.q dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px}
-.q dt{color:var(--mute)}
-.q dd{margin:0;text-align:right;font-weight:700}
-.q dd small{font-weight:600;margin-left:4px}
-@media(max-width:900px){.qs{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:520px){.qs{grid-template-columns:1fr}}
-.foot{margin-top:26px;font-size:12px;color:var(--mute)}
-.foot b{color:var(--ink)}
-</style>
-<h2 style="margin-top:28px;font-size:26px;color:var(--maroon)">Quarter view</h2>
-<section class="qs" id="qs"></section>
-<p class="foot" id="foot"></p>
+<section class="card">
+  <h2>Annual targets <span class="lock">🔒 locked, set once in the sheet</span></h2>
+  <div class="hint">Full-year target for each project, what has been achieved so far this year, and a check that the 12 monthly targets add up to the annual target.</div>
+  <div class="tw"><table id="annual"></table></div>
+</section>
 
+<p class="foot" id="foot"></p>
 </div>
 
 <script>
 (function(){
-var LS_KEY='mangalam-fy27-targets-v2';
 var MN=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
 var LONG=['April','May','June','July','August','September','October','November','December','January','February','March'];
-var DEF={apt:2280,rev:1350,rec:1000,w:{
-  apt:[7,7,6.5,6.5,7,8,11,10,8,8,8,13],
-  rev:[7,7,6.5,6.5,7,8,11,10,8,8,8,13],
-  rec:[6,6,6,6,7,7,8,9,10,10,11,14]}};
+var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var SHORTM=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var KEYS=['apt','rev','rec'];
-var META={
-  apt:{name:'Apartments booked',short:'Apartments',unit:'units',dec:0},
-  rev:{name:'Revenue',short:'Revenue',unit:'₹ Cr',dec:1},
-  rec:{name:'Recovery',short:'Recovery',unit:'₹ Cr',dec:1}
-};
-function clone(o){return JSON.parse(JSON.stringify(o))}
+var META={apt:{name:'Booking',unit:'units',dec:0},rev:{name:'Revenue',unit:'₹ Cr',dec:2},rec:{name:'Recovery',unit:'₹ Cr',dec:2}};
 function $(id){return document.getElementById(id)}
 function sum(a){return a.reduce(function(s,x){return s+x},0)}
-function num(k,x){return x.toLocaleString('en-IN',{minimumFractionDigits:META[k].dec,maximumFractionDigits:META[k].dec})}
-function n0(x){return Math.round(x).toLocaleString('en-IN')}
+function fmt(k,x){return x.toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:META[k].dec})}
+function pad(n){return n<10?'0'+n:''+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function cls(p){return p>=100?'ok':p>=80?'mid':'bad'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-var FY=2026, T=clone(DEF), DRAFT=null, ACT=null, HEALTH=null, ASOF=null, editing=false, connected=false, loadErr=null;
-var CONFIGURED = API_URL && API_URL.indexOf('PASTE_')!==0;
+var FY=2026,P=[],D=[],HEALTH=null,ASOF=null,connected=false,loadErr=null,loaded=false;
+var CONFIGURED=API_URL&&API_URL.indexOf('PASTE_')!==0;
+$('bSheet').href=SHEET_URL;
+var now=new Date();
 
-// local fallback when no live link is set
-if(!CONFIGURED){try{var raw=localStorage.getItem(LS_KEY);if(raw){var p=JSON.parse(raw);if(p&&p.w&&p.w.apt&&p.w.apt.length==12)T=p}}catch(e){}}
+function fyMonthIdx(d){var m=d.getMonth(),y=d.getFullYear(),fy=m>=3?y:y-1;return fy===FY?(m+9)%12:-1}
+function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function monthStart(i){return new Date(i<9?FY:FY+1,(i+3)%12,1)}
+function monthEnd(i){return new Date(i<9?FY:FY+1,(i+3)%12+1,0)}
+var cm=fyMonthIdx(now);if(cm<0)cm=now<new Date(FY,3,1)?0:11;
+var view={type:'month',month:cm,quarter:Math.floor(cm/3),weekStart:mondayOf(now)};
 
-// ----- date helpers -----
-var now=new Date(), CUR=-1;
-function calcCur(){
-  var idx=(now.getMonth()+9)%12, yr=now.getMonth()>=3?now.getFullYear():now.getFullYear()-1;
-  CUR=(yr===FY)?idx:-1;
+// ---- period ----
+function getRange(){
+  var t=view.type,r={type:t};
+  if(t==='year'){r.s=monthStart(0);r.e=monthEnd(11);r.label='FY '+FY+'-'+String(FY+1).slice(2);r.sub='1 Apr '+FY+' to 31 Mar '+(FY+1)}
+  else if(t==='quarter'){var a=view.quarter*3,b=a+2;r.m0=a;r.m1=b;r.s=monthStart(a);r.e=monthEnd(b);r.label='Quarter '+(view.quarter+1);r.sub=LONG[a]+' to '+LONG[b]}
+  else if(t==='month'){r.m0=r.m1=view.month;r.s=monthStart(view.month);r.e=monthEnd(view.month);r.label=LONG[view.month]+' '+(view.month<9?FY:FY+1);r.sub=r.s.getDate()+' '+SHORTM[r.s.getMonth()]+' to '+r.e.getDate()+' '+SHORTM[r.e.getMonth()]}
+  else{r.s=new Date(view.weekStart);r.e=new Date(view.weekStart);r.e.setDate(r.e.getDate()+6);
+    r.label=r.s.getDate()+' '+SHORTM[r.s.getMonth()]+' – '+r.e.getDate()+' '+SHORTM[r.e.getMonth()]+' '+r.e.getFullYear();r.sub='Monday to Sunday'}
+  r.running=now>=r.s&&now<=new Date(r.e.getFullYear(),r.e.getMonth(),r.e.getDate(),23,59,59);
+  return r;
 }
-// position in the year, in months (0..12), counting the current month part-way
-function pos(){
-  var s=new Date(FY,3,1), e=new Date(FY+1,3,1);
-  if(now<s)return 0; if(now>=e)return 12;
-  var dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
-  return CUR+now.getDate()/dim;
+function weekTarget(p,k,s,e){
+  var t=0;
+  for(var d=new Date(s);d<=e;d.setDate(d.getDate()+1)){
+    var mi=fyMonthIdx(d);if(mi<0)continue;
+    var dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    t+=p.m[k][mi]/dim;
+  }
+  return t;
 }
-function cumAt(arr,p){ // cumulative of a monthly array up to fractional position p
-  var t=0,i;for(i=0;i<12;i++){var f=Math.max(0,Math.min(1,p-i));t+=arr[i]*f}return t;
+function targetFor(p,k,r){
+  if(r.type==='year'){var a=p.annual[k];return a>0?{v:a}:{v:sum(p.m[k]),fb:sum(p.m[k])>0}}
+  if(r.type==='week')return {v:weekTarget(p,k,r.s,r.e)};
+  var t=0;for(var i=r.m0;i<=r.m1;i++)t+=p.m[k][i];return {v:t};
 }
-function monthLabel(i){return LONG[i]+' '+(i<9?FY:FY+1)}
+function achievedFor(r){
+  var s=ymd(r.s),e=ymd(r.e),by={},oth={apt:0,rev:0,rec:0},names={};
+  D.forEach(function(x){
+    if(x[0]<s||x[0]>e)return;
+    var tgt;
+    if(x[2]){tgt=oth;names[x[1]]=1}else{tgt=by[x[1]]||(by[x[1]]={apt:0,rev:0,rec:0})}
+    tgt.apt+=x[3];tgt.rev+=x[4];tgt.rec+=x[5];
+  });
+  return {by:by,oth:oth,names:Object.keys(names)};
+}
+function pctCell(a,t){
+  if(!(t>0))return '<span class="pct na">–</span>';
+  var p=a/t*100;return '<span class="pct '+cls(p)+'">'+Math.round(p)+'%</span>';
+}
 
-// ----- values -----
-function targetVals(k,src){
-  var s=src||T, A=s[k], w=s.w[k], raw=w.map(function(x){return A*x/100});
-  if(k!=='apt')return raw;
-  var fl=raw.map(Math.floor), want=Math.round(A*sum(w)/100), left=want-sum(fl);
-  var ord=raw.map(function(x,i){return [x-Math.floor(x),i]}).sort(function(a,b){return b[0]-a[0]});
-  for(var j=0;j<ord.length&&left>0;j++,left--)fl[ord[j][1]]++;
-  return fl;
+// ---- controls ----
+var types=[['week','Week'],['month','Month'],['quarter','Quarter'],['year','Year']];
+types.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];b.dataset.t=t[0];b.onclick=function(){view.type=t[0];render()};$('typeSeg').appendChild(b)});
+function buildSel(){
+  var h='',t=view.type;
+  if(t==='month'){h='<select id="mSel" aria-label="Month">';for(var i=0;i<12;i++)h+='<option value="'+i+'"'+(i===view.month?' selected':'')+'>'+LONG[i]+' '+(i<9?FY:FY+1)+'</option>';h+='</select>'}
+  else if(t==='quarter'){h='<span class="seg" id="qSeg">';for(var q=0;q<4;q++)h+='<button data-q="'+q+'" class="'+(q===view.quarter?'on':'')+'">Q'+(q+1)+' · '+MN[q*3]+'–'+MN[q*3+2]+'</button>';h+='</span>'}
+  else if(t==='week'){h='<button class="nav" id="wPrev" aria-label="Previous week">‹</button><span class="wk" id="wLab"></span><button class="nav" id="wNext" aria-label="Next week">›</button><button class="btn" id="wNow">This week</button>'}
+  else h='<span style="color:var(--mute);font-size:13px">Full financial year</span>';
+  $('sel').innerHTML=h;
+  if($('mSel'))$('mSel').onchange=function(){view.month=+this.value;render()};
+  if($('qSeg'))$('qSeg').onclick=function(e){var b=e.target.closest('button');if(b){view.quarter=+b.dataset.q;render()}};
+  if($('wPrev')){$('wPrev').onclick=function(){view.weekStart.setDate(view.weekStart.getDate()-7);render()};
+    $('wNext').onclick=function(){view.weekStart.setDate(view.weekStart.getDate()+7);render()};
+    $('wNow').onclick=function(){view.weekStart=mondayOf(new Date());render()}}
 }
-function cls(pct){return pct>=100?'ok':pct>=80?'mid':'bad'}
 
-// ----- live link (JSONP, same method as the VP dashboard) -----
+// ---- live link (JSONP, same method as the other dashboards) ----
 function jsonp(params){
   return new Promise(function(res,rej){
-    var cb='cbk'+Date.now()+Math.floor(Math.random()*1e5), s=document.createElement('script');
-    var t=setTimeout(function(){clean();rej(new Error('The sheet did not answer in time.'))},25000);
+    var cb='cbk'+Date.now()+Math.floor(Math.random()*1e5),s=document.createElement('script');
+    var t=setTimeout(function(){clean();rej(new Error('The sheet did not answer in time.'))},30000);
     function clean(){clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}if(s.parentNode)s.parentNode.removeChild(s)}
     window[cb]=function(d){clean();res(d)};
     s.onerror=function(){clean();rej(new Error('Could not reach the sheet. Check the link in API_URL.'))};
@@ -222,220 +224,98 @@ function jsonp(params){
 function load(){
   if(!CONFIGURED){render();return Promise.resolve()}
   $('bRefresh').disabled=true;$('bRefresh').textContent='Refreshing…';
-  return jsonp('action=ceoData').then(function(d){
+  return jsonp('action=projectData').then(function(d){
     if(d.error)throw new Error(d.error);
-    FY=d.fy||FY; if(!editing)T=d.targets; ACT=d.actual; HEALTH=d.health; ASOF=d.asOf; connected=true; loadErr=null;
+    FY=d.fy||FY;P=d.projects||[];D=d.daily||[];HEALTH=d.health;ASOF=d.asOf;connected=true;loadErr=null;loaded=true;
   }).catch(function(e){loadErr=e.message;connected=false})
-  .then(function(){now=new Date();calcCur();$('bRefresh').disabled=false;$('bRefresh').textContent='Refresh numbers';render()});
+  .then(function(){now=new Date();$('bRefresh').disabled=false;$('bRefresh').textContent='Refresh numbers';render()});
 }
-
-// ----- skeleton -----
-var tbl=$('tbl');
-(function build(){
-  var h='<thead><tr><th rowspan="2">Month</th>';
-  KEYS.forEach(function(k){h+='<th class="grp" colspan="2">'+META[k].name+' <span style="text-transform:none;letter-spacing:0;font-weight:500">('+META[k].unit+')</span></th>'});
-  h+='</tr><tr>';
-  KEYS.forEach(function(){h+='<th>Target</th><th>Achieved</th>'});
-  h+='</tr></thead><tbody>';
-  for(var i=0;i<12;i++){
-    h+='<tr id="r'+i+'"><td id="m'+i+'"></td>';
-    KEYS.forEach(function(k){
-      h+='<td class="tg"><input class="pc" data-k="'+k+'" data-i="'+i+'" type="number" min="0" step="0.5" inputmode="decimal" aria-label="'+META[k].short+' % of year, '+MN[i]+'"><span id="t-'+k+'-'+i+'"></span></td><td class="ach" id="a-'+k+'-'+i+'"></td>';
-    });
-    h+='</tr>';
-  }
-  h+='</tbody><tfoot><tr class="tot"><td>Full year</td>';
-  KEYS.forEach(function(k){h+='<td id="ft-'+k+'"></td><td id="fa-'+k+'"></td>'});
-  h+='</tr><tr class="tot" id="chkRow" style="display:none"><td>Split check</td>';
-  KEYS.forEach(function(k){h+='<td colspan="2" id="ck-'+k+'" style="text-align:center"></td>'});
-  h+='</tr></tfoot>';
-  tbl.innerHTML=h;
-})();
-
-tbl.addEventListener('input',function(e){
-  var el=e.target;if(!el.classList.contains('pc'))return;
-  var v=parseFloat(el.value);if(isNaN(v)||v<0)v=0;
-  DRAFT.w[el.dataset.k][+el.dataset.i]=v;render(true);
-});
-tbl.addEventListener('click',function(e){
-  var b=e.target.closest('.fix');if(!b)return;
-  var k=b.dataset.k,t=sum(DRAFT.w[k]);if(t>0)DRAFT.w[k]=DRAFT.w[k].map(function(x){return x*100/t});render();
-});
-
-// ----- edit mode -----
-function setEditing(on){
-  editing=on;document.body.classList.toggle('editing',on);
-  $('bEdit').style.display=on?'none':'';$('bSave').style.display=on?'':'none';$('bCancel').style.display=on?'':'none';
-  $('chkRow').style.display=on?'':'none';
-  DRAFT=on?clone(T):null;render();
-}
-$('bEdit').onclick=function(){setEditing(true)};
-$('bCancel').onclick=function(){setEditing(false);if(CONFIGURED)load()};
-$('bSave').onclick=function(){
-  var bad=KEYS.filter(function(k){return Math.abs(sum(DRAFT.w[k])-100)>=0.05});
-  if(bad.length){banner('err','Each monthly split must add up to 100%. Use “Fix to 100%” under the table, then save.');return}
-  T=clone(DRAFT);
-  if(!CONFIGURED){try{localStorage.setItem(LS_KEY,JSON.stringify(T))}catch(e){}setEditing(false);banner('warn','Saved in this browser only, because the live sheet link is not set yet.');return}
-  $('bSave').disabled=true;$('bSave').textContent='Saving…';
-  var q='action=saveTargets&apt='+T.apt+'&rev='+T.rev+'&rec='+T.rec+'&wApt='+T.w.apt.join(',')+'&wRev='+T.w.rev.join(',')+'&wRec='+T.w.rec.join(',');
-  jsonp(q).then(function(d){
-    if(!d.success)throw new Error(d.error||'Save failed.');
-    $('bSave').disabled=false;$('bSave').textContent='Save targets';setEditing(false);banner('ok','Targets saved to the sheet.');load();
-  }).catch(function(e){$('bSave').disabled=false;$('bSave').textContent='Save targets';banner('err','Not saved: '+e.message)});
-};
 $('bRefresh').onclick=function(){load()};
 
-function banner(kind,msg){var b=$('banner');b.className='banner '+kind;b.textContent=msg;if(kind==='ok')setTimeout(function(){if(b.className==='banner ok')b.className='banner'},5000)}
+// ---- render ----
+function render(){
+  var r=getRange();
+  Array.prototype.forEach.call($('typeSeg').children,function(b){b.className=b.dataset.t===view.type?'on':''});
+  buildSel();
+  if($('wLab'))$('wLab').textContent=r.label;
+  $('period').innerHTML=r.label+'<small>'+r.sub+(r.running?' · in progress':'')+'</small>';
 
-// ----- chart -----
-var metric='rev';
-KEYS.forEach(function(k){var b=document.createElement('button');b.textContent=META[k].short;b.dataset.k=k;b.onclick=function(){metric=k;render()};$('seg').appendChild(b)});
-function niceMax(x){if(x<=0)return 1;var p=Math.pow(10,Math.floor(Math.log(x)/Math.LN10)),m=x/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p}
-var CH={};
-function drawChart(src){
-  var k=metric,tv=targetVals(k,src),A=src[k],av=ACT?ACT[k]:null;
-  var W=1100,H=340,L=64,R=56,T0=18,B=40,pw=W-L-R,ph=H-T0-B,bw=pw/12;
-  var mx=niceMax(Math.max(Math.max.apply(null,tv),av?Math.max.apply(null,av):0)*1.08);
-  var s='',i,y;
-  for(i=0;i<=4;i++){
-    y=T0+ph-ph*i/4;
-    s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#E8DED2"/>';
-    s+='<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#7A6A66">'+n0(mx*i/4)+'</text>';
-    s+='<text x="'+(W-R+8)+'" y="'+(y+4)+'" font-size="12" fill="#B08425">'+(i*25)+'%</text>';
-  }
-  s+='<text x="'+L+'" y="11" font-size="11" fill="#7A6A66">'+META[k].unit+'</text>';
-  var cT=0,cA=0,ptsT=[],ptsA=[];
-  for(i=0;i<12;i++){
-    var x0=L+i*bw, gw=bw*0.74, bx=x0+bw*0.13, w=gw/2-1;
-    var ht=ph*tv[i]/mx, ha=av?ph*av[i]/mx:0;
-    s+='<rect x="'+bx+'" y="'+(T0+ph-ht)+'" width="'+w+'" height="'+ht+'" rx="3" fill="#E3CFA8"/>';
-    if(av&&(i<=CUR||CUR<0&&pos()>=12||av[i]>0)){
-      s+='<rect x="'+(bx+w+2)+'" y="'+(T0+ph-ha)+'" width="'+w+'" height="'+ha+'" rx="3" fill="'+(i===CUR?'#C28D2C':'#8E1B1B')+'"/>';
-      s+='<text x="'+(bx+w+2+w/2)+'" y="'+(T0+ph-ha-5)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#2A1A1A">'+num(k,av[i])+'</text>';
-    }
-    s+='<text x="'+(x0+bw/2)+'" y="'+(H-16)+'" text-anchor="middle" font-size="13" fill="'+(i===CUR?'#8E1B1B':'#7A6A66')+'" font-weight="'+(i===CUR?700:500)+'">'+MN[i]+'</text>';
-    cT+=tv[i];ptsT.push([x0+bw/2,T0+ph-ph*Math.min(A>0?cT/A*100:0,100)/100]);
-    if(av){cA+=av[i];if(i<=CUR||CUR<0&&pos()>=12)ptsA.push([x0+bw/2,T0+ph-ph*Math.min(A>0?cA/A*100:0,100)/100]);}
-    s+='<rect data-i="'+i+'" x="'+x0+'" y="'+T0+'" width="'+bw+'" height="'+ph+'" fill="transparent" style="cursor:pointer"/>';
-  }
-  s+='<polyline fill="none" stroke="#9A8F8B" stroke-width="2" stroke-dasharray="5 4" points="'+ptsT.map(function(p){return p.join(',')}).join(' ')+'"/>';
-  if(ptsA.length){
-    s+='<polyline fill="none" stroke="#C28D2C" stroke-width="2.5" points="'+ptsA.map(function(p){return p.join(',')}).join(' ')+'"/>';
-    ptsA.forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="#fff" stroke="#C28D2C" stroke-width="2"/>'});
-  }
-  $('chart').innerHTML=s;
-  CH={tv:tv,av:av,A:A};
-  Array.prototype.forEach.call($('seg').children,function(b){b.className=b.dataset.k===k?'on':''});
-  readout(CUR>=0?CUR:0);
-}
-function readout(i){
-  var k=metric,tv=CH.tv,av=CH.av,A=CH.A,r='<b>'+monthLabel(i)+'</b> · '+META[k].short+' target <b>'+num(k,tv[i])+' '+META[k].unit+'</b>';
-  if(av&&(i<=CUR||av[i]>0)){var p=tv[i]>0?av[i]/tv[i]*100:0;r+=' · achieved <b>'+num(k,av[i])+'</b> ('+n0(p)+'% of month target)'}
-  else if(av){r+=' · not started'}
-  $('readout').innerHTML=r;
-}
-$('chart').addEventListener('mousemove',function(e){var t=e.target;if(t.dataset&&t.dataset.i!==undefined)readout(+t.dataset.i)});
-$('chart').addEventListener('click',function(e){var t=e.target;if(t.dataset&&t.dataset.i!==undefined)readout(+t.dataset.i)});
-
-// ----- render -----
-function render(keepFocus){
-  calcCur();
-  var src=editing?DRAFT:T, ae=document.activeElement;
-  var p=pos(), V={};
-  KEYS.forEach(function(k){V[k]=targetVals(k,src)});
-
-  // status line + banners
-  var st='';
-  if(!CONFIGURED){st='<span class="dot"></span>Live numbers not connected. Showing targets only.'}
+  var st;
+  if(!CONFIGURED)st='<span class="dot"></span>Not linked to the sheet yet';
   else if(connected){var d=ASOF?new Date(ASOF):new Date();st='<span class="dot live"></span>Live from the VP Master sheet · updated '+d.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
-  else{st='<span class="dot err"></span>Could not load the sheet'}
+  else if(loadErr)st='<span class="dot err"></span>Could not load the sheet';
+  else st='<span class="dot"></span>Loading…';
   $('status').innerHTML=st;
-  if(!editing||true){
-    var b=$('banner');
-    if(!CONFIGURED&&b.className.indexOf('ok')<0&&b.className.indexOf('err')<0&&b.className.indexOf('warn')<0){b.className='banner warn';b.textContent='The page is not linked to the sheet yet. Paste the Apps Script link into API_URL at the top of this file to see achieved numbers.'}
-    if(CONFIGURED&&loadErr){b.className='banner err';b.textContent=loadErr}
-    else if(CONFIGURED&&connected&&b.className==='banner err')b.className='banner';
-  }
+  var b=$('banner');
+  if(!CONFIGURED){b.className='banner warn';b.textContent='The page is not linked to the sheet yet. Paste the Apps Script link into API_URL at the top of this file.'}
+  else if(loadErr){b.className='banner err';b.textContent=loadErr}
+  else b.className='banner';
 
-  // KPI cards
-  var h='';
-  KEYS.forEach(function(k){
-    var A=src[k],ach=ACT?sum(ACT[k]):null,due=cumAt(V[k],p),pctYear=ach!=null&&A>0?ach/A*100:null;
-    var gap=ach!=null?ach-due:null,pc=ach!=null&&due>0?ach/due*100:null;
-    var paceTxt='Waiting for live numbers',paceCls='na';
-    if(gap!=null){
-      if(due<=0){paceTxt='Year has not started';paceCls='na'}
-      else{paceCls=cls(pc);paceTxt=(gap>=0?'Ahead by ':'Behind by ')+num(k,Math.abs(gap))+' '+META[k].unit+' · '+n0(pc)+'% of target due till today'}
-    }
-    h+='<div class="kpi"><div class="lbl">'+META[k].name+'</div>'
-      +'<div class="big"><b>'+(ach!=null?(k==='apt'?n0(ach):num(k,ach)):'–')+'</b><span>'+META[k].unit+' achieved so far</span></div>'
-      +'<div class="bar"><i style="width:'+Math.min(pctYear||0,100)+'%"></i><u style="left:'+Math.min(A>0?due/A*100:0,100)+'%" title="Due till today"></u></div>'
-      +'<div class="row"><span>Due till today <b>'+num(k,due)+'</b></span><span>'+(pctYear!=null?n0(pctYear)+'% of year':'')+'</span></div>'
-      +'<div class="pace '+paceCls+'">'+paceTxt+'</div>'
-      +'<div class="annual">Annual target '+(k==='rev'||k==='rec'?'₹':'')+'<input data-a="'+k+'" type="number" min="0" step="'+(k==='apt'?1:5)+'" value="'+src[k]+'" '+(editing?'':'readonly')+' aria-label="Annual '+META[k].short+' target"> '+META[k].unit+'</div>'
-      +'</div>';
-  });
-  if(!(ae&&ae.dataset&&ae.dataset.a))$('kpis').innerHTML=h;
-  else{ // keep focus while typing an annual target: update other fields only
-    var tmp=document.createElement('div');tmp.innerHTML=h;
-    Array.prototype.forEach.call($('kpis').children,function(card,i){
-      var nc=tmp.children[i];if(card.contains(ae)){Array.prototype.forEach.call(card.querySelectorAll('.big,.bar,.row,.pace'),function(el,j){el.innerHTML=nc.querySelectorAll('.big,.bar,.row,.pace')[j].innerHTML})}else card.innerHTML=nc.innerHTML;
-    });
-  }
+  var tbl=$('tbl');
+  if(!loaded){tbl.innerHTML='<tbody><tr><td class="empty">'+(CONFIGURED?'Loading project numbers…':'No data yet.')+'</td></tr></tbody>';$('annual').innerHTML='';$('foot').innerHTML='';return}
+  if(!P.length){tbl.innerHTML='<tbody><tr><td class="empty">No projects found in the “🎯 Project Targets” tab.</td></tr></tbody>';return}
 
-  // table
-  for(var i=0;i<12;i++){
-    $('r'+i).className=(i===CUR?'cur':(CUR<0&&p<=0)||(i>CUR&&CUR>=0)?'fut':'');
-    $('m'+i).textContent=MN[i]+' '+(i<9?FY:FY+1);
+  var A=achievedFor(r),fbProjects=[];
+  var h='<thead><tr><th class="grp"></th>';
+  KEYS.forEach(function(k){h+='<th class="grp" colspan="3">'+META[k].name+' <span style="text-transform:none;letter-spacing:0;font-weight:500;opacity:.85">('+META[k].unit+')</span></th>'});
+  h+='</tr><tr><th>Project</th>';
+  KEYS.forEach(function(){h+='<th class="l">Target</th><th>Achieved</th><th>%</th>'});
+  h+='</tr></thead><tbody>';
+  var T={apt:0,rev:0,rec:0},AC={apt:0,rev:0,rec:0};
+  P.forEach(function(p){
+    var a=A.by[p.name]||{apt:0,rev:0,rec:0};
+    h+='<tr><td class="proj">'+esc(p.name)+'</td>';
     KEYS.forEach(function(k){
-      $('t-'+k+'-'+i).textContent=num(k,V[k][i]);
-      var inp=tbl.querySelector('input[data-k="'+k+'"][data-i="'+i+'"]');
-      if(inp!==ae)inp.value=Math.round(src.w[k][i]*100)/100;
-      var cell=$('a-'+k+'-'+i);
-      if(!ACT){cell.innerHTML='<span class="pct na">–</span>';return}
-      var a=ACT[k][i],t=V[k][i],pc=t>0?a/t*100:0,future=(CUR>=0&&i>CUR)||(CUR<0&&p<=0);
-      if(future&&a===0){cell.innerHTML='<span class="pct na">–</span>';return}
-      cell.innerHTML=num(k,a)+'<span class="pct '+(i===CUR?'na':cls(pc))+'">'+n0(pc)+'%'+(i===CUR?' so far':'')+'</span>';
+      var t=targetFor(p,k,r);if(t.fb&&fbProjects.indexOf(p.name)<0)fbProjects.push(p.name);
+      T[k]+=t.v;AC[k]+=a[k];
+      h+='<td class="tg l">'+(t.v>0?fmt(k,t.v):'–')+(t.fb?'<span class="fb">*</span>':'')+'</td><td class="ach">'+fmt(k,a[k])+'</td><td>'+pctCell(a[k],t.v)+'</td>';
     });
-  }
-  KEYS.forEach(function(k){
-    $('ft-'+k).textContent=num(k,sum(V[k]));
-    $('fa-'+k).innerHTML=ACT?num(k,sum(ACT[k])):'–';
-    var t=sum(src.w[k]),ok=Math.abs(t-100)<0.05;
-    $('ck-'+k).innerHTML='<span class="chk '+(ok?'ok':'bad')+'">'+(Math.round(t*100)/100)+'%</span>'+(ok||!editing?'':'<button class="fix" data-k="'+k+'">Fix to 100%</button>');
+    h+='</tr>';
   });
+  h+='<tr class="tot"><td>Total</td>';
+  KEYS.forEach(function(k){h+='<td class="l">'+fmt(k,T[k])+'</td><td>'+fmt(k,AC[k])+'</td><td>'+pctCell(AC[k],T[k])+'</td>'});
+  h+='</tr>';
+  if(A.oth.apt||A.oth.rev||A.oth.rec){
+    h+='<tr class="oth"><td>Other projects <span title="'+esc(A.names.join(', '))+'">ⓘ</span></td>';
+    KEYS.forEach(function(k){h+='<td class="l">no target</td><td class="ach">'+fmt(k,A.oth[k])+'</td><td></td>'});
+    h+='</tr>';
+  }
+  h+='</tbody>';
+  tbl.innerHTML=h;
 
-  // quarters
-  var q='';
-  for(var j=0;j<4;j++){
-    var a=j*3,e=a+3;
-    q+='<div class="q"><h3>Q'+(j+1)+'</h3><div class="mo">'+MN[a]+' – '+MN[e-1]+'</div><dl>';
+  // annual card
+  var Y=achievedFor({s:new Date(FY,3,1),e:new Date(FY+1,2,31)});
+  var ah='<thead><tr><th class="grp"></th>';
+  KEYS.forEach(function(k){ah+='<th class="grp" colspan="3">'+META[k].name+' <span style="text-transform:none;letter-spacing:0;font-weight:500;opacity:.85">('+META[k].unit+')</span></th>'});
+  ah+='<th class="grp">Monthly split check</th></tr><tr><th>Project</th>';
+  KEYS.forEach(function(){ah+='<th class="l">Annual 🔒</th><th>Done so far</th><th>%</th>'});
+  ah+='<th class="l">Months add up to annual?</th></tr></thead><tbody>';
+  P.forEach(function(p){
+    var a=Y.by[p.name]||{apt:0,rev:0,rec:0},chips='';
+    ah+='<tr><td class="proj">'+esc(p.name)+'</td>';
     KEYS.forEach(function(k){
-      var tg=sum(V[k].slice(a,e)),ac=ACT?sum(ACT[k].slice(a,e)):null;
-      q+='<dt>'+META[k].short+'</dt><dd>'+(ac!=null?num(k,ac)+' / ':'')+num(k,tg)+(ac!=null&&tg>0&&a<=Math.max(CUR,0)?'<small class="pct '+cls(ac/tg*100)+'">'+n0(ac/tg*100)+'%</small>':'')+'</dd>';
+      var an=p.annual[k],sm=sum(p.m[k]);
+      ah+='<td class="tg l">'+(an>0?fmt(k,an):'<span class="fb">not set</span>')+'</td><td class="ach">'+fmt(k,a[k])+'</td><td>'+pctCell(a[k],an>0?an:0)+'</td>';
+      var lab=k==='apt'?'Booking':META[k].name;
+      if(an<=0&&sm<=0)chips+='<span class="chip na">'+lab+' –</span>';
+      else if(an<=0)chips+='<span class="chip bad">'+lab+': no annual</span>';
+      else if(Math.abs(sm-an)<=Math.max(an*0.005,0.01))chips+='<span class="chip ok">'+lab+' ✓</span>';
+      else chips+='<span class="chip bad">'+lab+': months '+fmt(k,sm)+' ≠ '+fmt(k,an)+'</span>';
     });
-    q+='</dl></div>';
-  }
-  $('qs').innerHTML=q;
+    ah+='<td class="l" style="text-align:left;white-space:normal;min-width:260px">'+chips+'</td></tr>';
+  });
+  ah+='</tbody>';
+  $('annual').innerHTML=ah;
 
-  // footer
-  var f='Apartments and revenue count only entries marked <b>Booked</b> in Combined_Sales_Log (Lost and Cancelled are left out), by booking date. Recovery is the total of payments received in Combined_Recovery_Log, by date. Revenue and recovery are in ₹ crore.';
-  if(HEALTH){
-    var sk=(HEALTH.salesSkippedDate||0)+(HEALTH.recoverySkipped||0);
-    if(sk>0)f+=' <b>'+sk+' row(s) were ignored because their date could not be read.</b>';
-  }
+  var f='Booking counts entries marked <b>Booked</b> in Combined_Sales_Log (Lost and Cancelled are left out). Revenue is the booking value in ₹ Cr. Recovery is the payments received in Combined_Recovery_Log, in ₹ Cr. Each is counted on its own date.';
+  f+=' <b>Weekly targets</b> spread each month’s target evenly over its days.';
+  if(fbProjects.length)f+=' <span class="fb">*</span> The yearly target for '+esc(fbProjects.join(', '))+' is not filled yet, so the total of the monthly targets is shown.';
+  if(HEALTH){var sk=(HEALTH.salesSkippedDate||0)+(HEALTH.recoverySkippedDate||0);if(sk>0)f+=' <b>'+sk+' row(s) were ignored because their date could not be read.</b>'}
   $('foot').innerHTML=f;
-
-  drawChart(src);
 }
 
-$('kpis').addEventListener('input',function(e){
-  var el=e.target;if(!el.dataset||!el.dataset.a||!editing)return;
-  var v=parseFloat(el.value);DRAFT[el.dataset.a]=(isNaN(v)||v<0)?0:v;render(true);
-});
-
-calcCur();render();
-if(CONFIGURED){load();setInterval(function(){if(!editing)load()},5*60*1000)}
+render();
+if(CONFIGURED){load();setInterval(load,5*60*1000)}
 })();
 </script>
 </body>
